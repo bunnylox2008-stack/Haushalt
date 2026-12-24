@@ -155,7 +155,7 @@ function render(){
   h+=`<h2>${kids.includes(me)?who(me):""}${x.n[me]}</h2>`;
   if(me==="Mariam"){
    h+=`<button class="go neon" data-do="wash">${armed?x.sure:x.washed}</button>`;
-   h+=kids.map((n,i)=>`<h2><button class="go" style="background:${P[i][0]}" data-kid="${n}">${who(n)}${x.n[n]}</button></h2>${jobs(n)}${sel===n?`<div class="box"><input id="text" maxlength="300" placeholder="${x.msg}"><button class="go" data-do="msg">${x.send}</button>${S.jobs.filter(e=>e.n===n&&!e.x).map(e=>`<button class="go miss" data-miss="${e.j}">${x.miss}: ${x.j[e.j]}</button>`).join("")}</div>`:""}`).join("");
+   h+=kids.map((n,i)=>`<h2><button class="go" style="background:${P[i][0]}" data-kid="${n}">${who(n)}${x.n[n]}</button></h2>${jobs(n)}${sel===n?`<div class="box"><input id="text" maxlength="300" placeholder="${x.msg}"><button class="go" data-do="msg">${x.send}</button>${S.jobs.filter(e=>e.n===n&&!e.x&&swap.includes(e.j)).map(e=>`<button class="go miss" data-miss="${e.j}">${x.miss}: ${x.j[e.j]}</button>`).join("")}</div>`:""}`).join("");
   }else{
    h+=jobs(me,true)+(S.jobs.some(e=>e.n===me&&swap.includes(e.j))?`<p>${x.tap}</p>`:"");
    if(pick)h+=`<div class="box neon"><b>${x.ask} (${x.j[pick]})</b>${kids.filter(n=>n!==me&&n!=="Fatima").map(n=>`<button class="go" data-to="${n}">${who(n)}${x.n[n]}</button>`).join("")}</div>`;

@@ -58,6 +58,7 @@ button.task{width:100%;text-align:start;margin-bottom:.5rem}
 .note{background:var(--card);border-radius:1rem;padding:.8rem;margin:.5rem 0}
 .neon{box-shadow:0 0 0 2px #00f0ff,0 0 16px #ff2bd6}
 [hidden]{display:none!important}
+.pic{display:inline-block;width:2.6rem;height:2.6rem;vertical-align:middle;margin-inline-end:.5rem}.pic svg{width:100%;height:100%}
 #logout{width:100%;margin-top:.8rem;border-radius:1.4rem;padding:.8rem;background:#d6336c;color:#fff}
 </style>
 </head>
@@ -130,11 +131,14 @@ async function api(a,p={}){
  keep();render();
 }
 function card(i,c,label,attr=""){return `<button class="task" ${attr} style="--c:${c[0]};--d:${c[1]}"><span>${svg(48,I[i])}</span>${label}</button>`}
+const swap=["raeumen","putzen","kehren"];
+const bell=svg(48,'<path fill="#ffd43b" d="M9 35q5-4 5-15a10 10 0 0 1 20 0q0 11 5 15z"/><path fill="#ff8787" d="M19 39a5 5 0 0 0 10 0z"/><path fill="none" d="M24 10V5"/>');
+const who=n=>`<span class="pic">${A[kids.indexOf(n)]}</span>`;
 function jobs(name,click){
  const x=L[lang],list=S.jobs.filter(e=>e.n===name);
  if(!list.length)return `<p class="task off">${x.none}</p>`;
  return list.map(e=>card(e.j,P[kids.indexOf(name)],
-  `<div>${x.j[e.j]}${e.t?` <em>(${x.tr})</em>`:""}${e.x?` <em>(${x.ex})</em>`:""}</div>`,click&&!e.x?`data-job="${e.j}"`:"")).join("");
+  `<div>${x.j[e.j]}${e.t?` <em>(${x.tr})</em>`:""}${e.x?` <em>(${x.ex})</em>`:""}</div>`,click&&!e.x&&swap.includes(e.j)?`data-job="${e.j}"`:"")).join("");
 }
 function render(){
  const x=L[lang];
@@ -148,17 +152,17 @@ function render(){
  else if(view==="setup")h+=`<div class="box"><input id="pw" type="password" placeholder="${x.np}"><input id="pw2" type="password" placeholder="${x.np2}"><input id="age" type="number" min="1" max="120" placeholder="${x.age}"><button class="go" data-do="setup">${x.save}</button></div>`;
  else if(S){
   const me=S.me;
-  h+=`<h2>${x.n[me]}</h2>`;
+  h+=`<h2>${kids.includes(me)?who(me):""}${x.n[me]}</h2>`;
   if(me==="Mariam"){
-   h+=`<button class="go neon" data-do="wash">${armed?x.sure:"✓ "+x.washed}</button>`;
-   h+=kids.map((n,i)=>`<h2><button class="go" style="background:${P[i][0]}" data-kid="${n}">${x.n[n]}</button></h2>${jobs(n)}${sel===n?`<div class="box"><input id="text" maxlength="300" placeholder="${x.msg}"><button class="go" data-do="msg">${x.send}</button>${S.jobs.filter(e=>e.n===n&&!e.x).map(e=>`<button class="go miss" data-miss="${e.j}">${x.miss}: ${x.j[e.j]}</button>`).join("")}</div>`:""}`).join("");
+   h+=`<button class="go neon" data-do="wash">${armed?x.sure:x.washed}</button>`;
+   h+=kids.map((n,i)=>`<h2><button class="go" style="background:${P[i][0]}" data-kid="${n}">${who(n)}${x.n[n]}</button></h2>${jobs(n)}${sel===n?`<div class="box"><input id="text" maxlength="300" placeholder="${x.msg}"><button class="go" data-do="msg">${x.send}</button>${S.jobs.filter(e=>e.n===n&&!e.x).map(e=>`<button class="go miss" data-miss="${e.j}">${x.miss}: ${x.j[e.j]}</button>`).join("")}</div>`:""}`).join("");
   }else{
-   h+=jobs(me,true)+`<p>${x.tap}</p>`;
-   if(pick)h+=`<div class="box neon"><b>${x.ask} (${x.j[pick]})</b>${kids.filter(n=>n!==me&&!((pick==="cook"||pick==="coffee")&&n==="Abud")).map(n=>`<button class="go" data-to="${n}">${x.n[n]}</button>`).join("")}</div>`;
+   h+=jobs(me,true)+(S.jobs.some(e=>e.n===me&&swap.includes(e.j))?`<p>${x.tap}</p>`:"");
+   if(pick)h+=`<div class="box neon"><b>${x.ask} (${x.j[pick]})</b>${kids.filter(n=>n!==me&&n!=="Fatima").map(n=>`<button class="go" data-to="${n}">${who(n)}${x.n[n]}</button>`).join("")}</div>`;
    const notes=S.trades.map(t=>t.rcv===me?(t.status==="open"?`<div class="note neon">${x.n[t.frm]} ${x.want} ${x.j[t.job]}<br><button class="go" data-ans="${t.id}" data-ok="1">${x.yes}</button> <button class="go miss" data-ans="${t.id}">${x.no}</button></div>`:""):`<div class="note">${t.status==="open"?`${x.sent} ${x.n[t.rcv]}: ${x.j[t.job]}`:`${x.n[t.rcv]} ${t.status==="no"?x.noint:x.ok} (${x.j[t.job]})`}</div>`).join("")
     +S.msgs.map(m=>`<div class="note neon">${x.n.Mariam}: ${esc(m.body)}</div>`).join("");
-   if(notes)h+=`<h2>🔔 ${x.notes}</h2>${notes}`;
-   h+=`<h2>👥</h2>`+kids.filter(n=>n!==me).map(n=>`<h2>${x.n[n]}</h2>${jobs(n)}`).join("");
+   if(notes)h+=`<h2><span class="pic">${bell}</span>${x.notes}</h2>${notes}`;
+   h+=`<hr>`+kids.filter(n=>n!==me).map(n=>`<h2>${who(n)}${x.n[n]}</h2>${jobs(n)}`).join("");
   }
  }
  $("out").innerHTML=h;
